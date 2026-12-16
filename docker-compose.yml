@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: groomer-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: groomer
+      POSTGRES_PASSWORD: groomer
+      POSTGRES_DB: groomer
+    ports:
+      - "5432:5432"
+    volumes:
+      - groomer-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U groomer -d groomer"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Isolated database used by the test suite.
+  db-test:
+    image: postgres:16-alpine
+    container_name: groomer-db-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: groomer
+      POSTGRES_PASSWORD: groomer
+      POSTGRES_DB: groomer_test
+    ports:
+      - "5440:5432"
+    volumes:
+      - groomer-pgdata-test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U groomer -d groomer_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  groomer-pgdata:
+  groomer-pgdata-test:

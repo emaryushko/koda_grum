@@ -1,0 +1,111 @@
+// Prisma schema for the dog grooming salon booking app (PostgreSQL)
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String
+  role         Role     @default(CLIENT)
+  isBlocked    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  appointments Appointment[]
+  pets         Pet[]
+}
+
+model Pet {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  breed     String?
+  birthYear Int?
+  notes     String?
+
+  @@index([userId])
+}
+
+model Service {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  priceCents  Int
+  durationMin Int
+  isActive    Boolean  @default(true)
+  masters     MasterService[]
+  appointments Appointment[]
+}
+
+model Master {
+  id           Int      @id @default(autoincrement())
+  name         String
+  phone        String?
+  bio          String?
+  isActive     Boolean  @default(true)
+  services     MasterService[]
+  hours        WorkingHours[]
+  appointments Appointment[]
+}
+
+model MasterService {
+  masterId  Int
+  serviceId Int
+  master    Master  @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([masterId, serviceId])
+}
+
+// Weekday + interval. Several rows per weekday = several intervals in a day.
+model WorkingHours {
+  id       Int    @id @default(autoincrement())
+  masterId Int
+  master   Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  weekday  Int // 0 = Sunday ... 6 = Saturday
+  startMin Int // minutes from midnight, 600 = 10:00
+  endMin   Int // 1140 = 19:00
+
+  @@index([masterId, weekday])
+}
+
+model Appointment {
+  id        Int          @id @default(autoincrement())
+  userId    Int? // null for a guest booking
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  petName   String? // pet name for a guest booking
+  masterId  Int
+  master    Master       @relation(fields: [masterId], references: [id])
+  serviceId Int
+  service   Service      @relation(fields: [serviceId], references: [id])
+  startsAt  DateTime
+  endsAt    DateTime
+  status    AppointmentStatus @default(PENDING)
+  comment   String?
+  createdAt DateTime     @default(now())
+
+  @@index([masterId, startsAt])
+  @@index([userId, startsAt])
+  @@index([status])
+}
