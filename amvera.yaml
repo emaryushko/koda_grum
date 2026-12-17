@@ -1,0 +1,14 @@
+# Конфигурация для развертывания на Amvera Cloud
+# https://docs.amvera.ru/
+# docker-compose.yml не поддерживается, поэтому используется только Dockerfile.
+
+meta:
+  environment: docker
+  toolchain:
+    name: docker
+
+build:
+  dockerfile: Dockerfile
+
+run:
+  containerPort: 3000

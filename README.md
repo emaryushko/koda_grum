@@ -61,7 +61,10 @@ npm run dev
 
 ```
 .
-├── docker-compose.yml       # PostgreSQL 16 (db) + тестовая БД (db-test)
+├── docker-compose.yml       # PostgreSQL 16 (db) + тестовая БД (db-test) — только для локальной разработки
+├── Dockerfile               # образ для Amvera (API + собранный фронтенд)
+├── amvera.yaml              # конфигурация развертывания на Amvera
+├── docker/entrypoint.sh     # миграции + запуск сервера
 ├── .env.example
 ├── server/
 │   ├── prisma/schema.prisma # схема БД
@@ -124,6 +127,29 @@ npm run dev
    (`PENDING`, `CONFIRMED`, `COMPLETED`, `NO_SHOW`; `CANCELLED` слот освобождает).
 4. При создании и переносе записи проверка повторяется внутри транзакции —
    пересечение возвращает `409`.
+
+## Деплой на Amvera
+
+Приложение собирается в один Docker-контейнер: Express отдаёт и API (`/api/*`),
+и собранный фронтенд (`web/dist`) со SPA-fallback. `docker-compose.yml` на Amvera не
+используется — база данных подключается внешняя.
+
+- `Dockerfile` — multi-stage сборка (сборка фронта и сервера → рантайм только с prod-зависимостями)
+- `amvera.yaml` — `run.containerPort: 3000`
+- `docker/entrypoint.sh` — перед стартом применяет миграции (`prisma migrate deploy`)
+
+Переменные окружения в Amvera:
+
+| Переменная | Значение |
+| --- | --- |
+| `DATABASE_URL` | Строка подключения к продакшен-БД (обязательно, с `?schema=public`) |
+| `JWT_SECRET` | Секрет подписи JWT (обязательно, сгенерировать новый) |
+| `JWT_EXPIRES_IN` | Срок жизни токена, по умолчанию `7d` |
+| `PORT` | Порт внутри контейнера, по умолчанию `3000` (совпадает с `amvera.yaml`) |
+| `CORS_ORIGIN` | Не требуется: фронтенд и API на одном origin |
+
+Демо-данные в прод-БД не накатываются; при необходимости выполните `npm run seed`
+локально, указав в `DATABASE_URL` адрес продакшен-базы.
 
 ## Тесты
 
