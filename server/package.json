@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "prisma:test:deploy": "dotenv -e ../.env -- sh -c 'DATABASE_URL=\"$DATABASE_URL_TEST\" prisma migrate deploy'",
     "seed": "dotenv -e ../.env -- tsx prisma/seed.ts",
+    "create:admin": "dotenv -e ../.env -- tsx prisma/create-admin.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "dotenv -e ../.env -- prisma migrate dev",
     "prisma:deploy": "dotenv -e ../.env -- prisma migrate deploy",

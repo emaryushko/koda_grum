@@ -13,6 +13,7 @@
     "start": "npm run start -w server",
     "test": "npm run test -w server",
     "seed": "npm run seed -w server",
+    "create:admin": "npm run create:admin -w server",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:migrate": "npm run prisma:migrate -w server",
